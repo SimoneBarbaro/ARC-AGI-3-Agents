@@ -22,7 +22,7 @@ class LLM(Agent):
     MODEL_REQUIRES_TOOLS: bool = False
 
     MESSAGE_LIMIT: int = 10
-    MODEL: str = "gpt-4o-mini"
+    MODEL: str = "qwen3:8b"
     messages: list[dict[str, Any]]
     token_counter: int
 
@@ -60,7 +60,8 @@ class LLM(Agent):
         logging.getLogger("openai").setLevel(logging.CRITICAL)
         logging.getLogger("httpx").setLevel(logging.CRITICAL)
 
-        client = OpenAIClient(api_key=os.environ.get("OPENAI_API_KEY", ""))
+        client = OpenAIClient(api_key=os.environ.get("OPENAI_API_KEY", ""),
+                              base_url="http://http://localhost:11434/v1")
 
         functions = self.build_functions()
         tools = self.build_tools()
@@ -406,7 +407,7 @@ class ReasoningLLM(LLM, Agent):
     MAX_ACTIONS = 80
     DO_OBSERVATION = True
     MODEL_REQUIRES_TOOLS = True
-    MODEL = "o4-mini"
+    MODEL = "qwen3:8b"
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -474,7 +475,7 @@ class FastLLM(LLM, Agent):
 
     MAX_ACTIONS = 80
     DO_OBSERVATION = False
-    MODEL = "gpt-4o-mini"
+    MODEL = "qwen3:8b"
 
     def build_user_prompt(self, latest_frame: FrameData) -> str:
         return textwrap.dedent(
@@ -498,7 +499,7 @@ class GuidedLLM(LLM, Agent):
 
     MAX_ACTIONS = 80
     DO_OBSERVATION = True
-    MODEL = "o3"
+    MODEL = "qwen3:8b"
     MODEL_REQUIRES_TOOLS = True
     MESSAGE_LIMIT = 10
     REASONING_EFFORT = "high"
@@ -611,7 +612,7 @@ class MyCustomLLM(LLM):
     """Template for creating your own custom LLM agent."""
 
     MAX_ACTIONS = 80
-    MODEL = "gpt-4o-mini"
+    MODEL = "qwen3:8b"
     DO_OBSERVATION = True
 
     def build_user_prompt(self, latest_frame: FrameData) -> str:
