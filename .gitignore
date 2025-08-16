@@ -11,6 +11,7 @@
 
 # IDE settings
 .vscode/
+.idea/
 
 # Recordings
 recordings/*.recording.jsonl

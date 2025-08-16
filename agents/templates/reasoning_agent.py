@@ -1,12 +1,11 @@
-import os
 import base64
 import io
 import json
 import logging
+import os
 import textwrap
 from typing import Any, Dict, List, Literal
 
-import openai
 from openai import OpenAI as OpenAIClient
 from PIL import Image, ImageDraw, ImageFont
 from pydantic import BaseModel, Field
@@ -48,7 +47,7 @@ class ReasoningAgent(ReasoningLLM):
 
     MAX_ACTIONS = 400
     DO_OBSERVATION = True
-    MODEL = "qwen3:8b"
+    MODEL = os.environ.get("REASONING_MODEL", "qwen3:8b")
     MESSAGE_LIMIT = 5
     REASONING_EFFORT = "high"
     ZONE_SIZE = 16
@@ -58,8 +57,10 @@ class ReasoningAgent(ReasoningLLM):
         self.history: List[ReasoningActionResponse] = []
         self.screen_history: List[bytes] = []
         self.max_screen_history = 10  # Limit screen history to prevent memory leak
-        self.client = OpenAIClient(api_key=os.environ.get("OPENAI_API_KEY", ""),
-                              base_url="http://localhost:11434/v1")
+        self.client = OpenAIClient(
+            api_key=os.environ.get("OPENAI_API_KEY", ""),
+            base_url=os.environ.get("OPENAI_BASE_URL", "http://localhost:11434/v1"),
+        )
 
     def clear_history(self) -> None:
         """Clear all history when transitioning between levels."""

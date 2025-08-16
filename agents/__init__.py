@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 
 from .agent import Agent, Playback
 from .recorder import Recorder
+from .simulator_agent.simulator_agent import SimulatorLangGraphAgent
 from .swarm import Swarm
 from .templates.langgraph import LangGraph
 from .templates.langgraph_functional_agent import LangGraphFunc, LangGraphTextOnly
@@ -27,6 +28,7 @@ for rec in Recorder.list():
 
 # update the agent dictionary to include subclasses of LLM class
 AVAILABLE_AGENTS["reasoningagent"] = ReasoningAgent
+AVAILABLE_AGENTS["simulatoragent"] = SimulatorLangGraphAgent
 
 __all__ = [
     "Swarm",
@@ -45,5 +47,6 @@ __all__ = [
     "Agent",
     "Recorder",
     "Playback",
+    "SimulatorLangGraphAgent",
     "AVAILABLE_AGENTS",
 ]
