@@ -21,8 +21,7 @@ class GameActionComplex(TypedDict):
     y: int
 
 
-@tool  # type: ignore[misc]
-def act(action: GameActionSimple | GameActionComplex) -> GameAction:
+def getAction(action: GameActionSimple | GameActionComplex) -> GameAction:
     """Perform an action in the game."""
 
     log.info(f"👉 {action}")
@@ -35,6 +34,12 @@ def act(action: GameActionSimple | GameActionComplex) -> GameAction:
     else:
         act = GameAction.from_name(action["type"])
         return act
+
+
+@tool  # type: ignore[misc]
+def act(action: GameActionSimple | GameActionComplex) -> GameAction:
+    """Perform an action in the game."""
+    return getAction(action)
 
 
 @tool  # type: ignore[misc]

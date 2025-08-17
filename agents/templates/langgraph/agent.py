@@ -8,7 +8,7 @@ from langgraph.store.sqlite import SqliteStore
 from ...agent import Agent
 from ...structs import FrameData, GameAction, GameState
 from .nodes import act, analyze_frame_delta, check_key, init
-from .schema import LLM, AgentState
+from .schema import AgentState
 
 
 class LangGraph(Agent):
@@ -20,13 +20,14 @@ class LangGraph(Agent):
     workflow: Pregel[AgentState, Any, AgentState, AgentState]
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
+        llm = kwargs.pop("llm")
         super().__init__(*args, **kwargs)
 
         self.agent_state = {
             "action": None,
             "context": [],
             "key_matches_door": False,
-            "llm": kwargs.get("llm", LLM.OPENAI_GPT_41),
+            "llm": llm,
             "thoughts": [],
             "frames": [],
             "latest_frame": None,  # type: ignore[typeddict-item]
