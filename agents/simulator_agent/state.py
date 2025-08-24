@@ -62,7 +62,8 @@ class GameRule(BaseModel):
         default=False,
         description="Did we run a successful experiment in the game that verified this rule (we failed to falsify it)",
     )
-
+    def __str__(self):
+        return f"Rule {self.id}: {self.conditions} | {self.trigger} => {self.effect}"
 
 class GameStateHypotesis(BaseModel):
     """Describes in structured form the current state of the game as it is understood by the agent"""
@@ -105,6 +106,12 @@ class RuleFailure(BaseModel):
     )
 
 
+class FrameAnalysis(BaseModel):
+    """Analysis of a frame of the game"""
+    thoughts: str = Field(description="Add your thoughts here about your process in building the description")
+    description: str = Field(description="Text description of what we can see in the game")
+
+
 class DeltaAnalysis(BaseModel):
     """Analysis of a delta between the current frame and the previous fram, based on an action taken and the rules understanding of the game so far"""
 
@@ -130,6 +137,12 @@ class DeltaAnalysis(BaseModel):
     )
 
 
+class RollingAnalysis(BaseModel):
+    """Contains our current analysis with history for previous analysis for consistency"""
+    short_term_memory: List[FrameAnalysis] = Field(description="Previous analysis, short term")
+    long_term_summary: str = Field(description="Keep here a detailed summary of what happened so far, remember that only a few analysis are kept in short_term_memory so this field should help you remember everything else.")
+
+
 class RuleRefinement:
     """A class representing the need to refine a rule"""
 
@@ -141,5 +154,7 @@ class SimulatorAgentState(AgentState):
     gameDefinition: GameHypothesis
     gamePlan: Optional[GamePlan]
     plan_source: Optional[str]
+    frameAnalysis: Optional[FrameAnalysis]
     deltaAnalysis: Optional[DeltaAnalysis]
+    rollingAnalysis: Optional[RollingAnalysis]
     ruleRefinement: Optional[RuleRefinement]

@@ -21,6 +21,7 @@ def simulation_node(state: SimulatorAgentState) -> str:
         return state.get("plan_source", "explorator")
     current_state = game_def.currentState
     expected_end_state = plan.expectedEndState
+    simulation_results = []
     # Simulate each action step by step
     for idx, action in enumerate(plan.actions):
         system_prompt = "You are a simulation agent. Given the current state, rules, and an action, predict the next state of the game. Respond with a GameStateHypotesis structure."
@@ -46,8 +47,10 @@ def simulation_node(state: SimulatorAgentState) -> str:
         )
         response = llm.with_structured_output(GameStateHypotesis).invoke(messages)
         logger.info(f"[simulation_node] Predicted state: {response}")
+        simulation_results.append(f"SIMULATION: Step {idx+1} Action {action} -> State {response}")
         current_state = response
     # After simulating all actions, check if we reached the expected end state
+    state["context"] = state.get("context", []) + simulation_results
     if current_state == expected_end_state:
         logger.info("[simulation_node] Plan succeeded, proceeding to executor.")
         return "executor"

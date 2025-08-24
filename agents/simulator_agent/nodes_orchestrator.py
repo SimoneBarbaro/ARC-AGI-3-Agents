@@ -2,7 +2,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from agents.simulator_agent.state import SimulatorAgentState
-from agents.templates.langgraph.llm import get_llm
+from agents.simulator_agent.llm import get_llm
 from agents.templates.langgraph.prompts import build_text_message_part
 
 
@@ -26,7 +26,7 @@ class OrchestratorChoicePlan(OrchestratorChoice):
 
 def orchestrator_decision(state: SimulatorAgentState) -> str:
     game_def = state["gameDefinition"]
-    llm = get_llm(state["llm"]).with_structured_output(
+    llm = get_llm().with_structured_output(
         OrchestratorChoiceExplore | OrchestratorChoicePlan
     )
     # Build prompt for LLM to decide solvability
@@ -36,7 +36,7 @@ def orchestrator_decision(state: SimulatorAgentState) -> str:
     )
     rules_text = "\n".join(
         [
-            f"Rule {r.id}: {r.conditions} | {r.trigger} => {r.effect}"
+            str(r)
             for r in game_def.rules
         ]
     )
@@ -52,6 +52,8 @@ def orchestrator_decision(state: SimulatorAgentState) -> str:
     ]
     response = llm.invoke(messages)
     if isinstance(response, OrchestratorChoicePlan):
+        state["context"] = state.get("context", []) + [f"ORCHESTRATOR: Chose planner. Reason: {response.reason}"]
         return "planner"
     else:
+        state["context"] = state.get("context", []) + [f"ORCHESTRATOR: Chose explorator. Reason: {response.reason}"]
         return "explorator"

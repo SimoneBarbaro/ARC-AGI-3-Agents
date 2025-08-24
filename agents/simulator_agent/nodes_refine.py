@@ -47,17 +47,16 @@ def refine_new_rule_consistency(state: SimulatorAgentState) -> SimulatorAgentSta
     ]
     response = llm.invoke(messages)
     logger.info(f"[refine_new_rule_consistency] Validation response: {response}")
-    if response.keep_rule:
-        logger.info("[refine_new_rule_consistency] Rule is consistent.")
-        state["ruleRefinement"] = None
-    else:
-        logger.info(
-            "[refine_new_rule_consistency] Rule is inconsistent, removing and setting feedback flag."
-        )
-        game_def.rules.pop()
-        state["gameDefinition"] = game_def
-        state["ruleRefinement"] = RuleRefinement()
-        state["ruleRefinement"].ruleId = new_rule.id
-        state["ruleRefinement"].reason = response.reason
+        if response.keep_rule:
+            state["context"] = state.get("context", []) + [f"REFINE: Rule kept. Reason: {response.reason}"]
+        else:
+            state["context"] = state.get("context", []) + [f"REFINE: Rule rejected. Reason: {response.reason}"]
+            logger.info("[refine_new_rule_consistency] Rule is inconsistent.")
+            state["ruleRefinement"] = None
+            game_def.rules.pop()
+            state["gameDefinition"] = game_def
+            state["ruleRefinement"] = RuleRefinement()
+            state["ruleRefinement"].ruleId = new_rule.id
+            state["ruleRefinement"].reason = response.reason
     logger.info(f"[refine_new_rule_consistency] Output state: {state}")
     return state

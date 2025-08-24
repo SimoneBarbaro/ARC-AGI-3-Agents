@@ -45,6 +45,7 @@ def update_rules(state: SimulatorAgentState) -> SimulatorAgentState:
     logger.info(f"[update_rules] Proposed new rules: {response}")
     game_def.rules.append(response)
     state["gameDefinition"] = game_def
+    state["context"] = state.get("context", []) + [f"UPDATE_RULES: Proposed new rule {response}"]
     logger.info(f"[update_rules] Output state: {state}")
     return state
 

@@ -21,7 +21,7 @@ def build_game_state_hypothesis_llm(state: SimulatorAgentState) -> SimulatorAgen
     logger.info(f"[build_game_state_hypothesis_llm] Input state: {state}")
     llm = get_llm(state["llm"])
     latest_frame = state.get("latest_frame")
-    context = state.get("context", [])
+    context = state.get("context", [])  # Initialize context
     rules = state["gameDefinition"].rules if state.get("gameDefinition") else []
     system_prompt = (
         "You are an expert agent. Given the latest frame, context, and current rules, build a structured hypothesis of the current game state. We are interested in figuring out what the entities of the games are"
@@ -48,8 +48,10 @@ def build_game_state_hypothesis_llm(state: SimulatorAgentState) -> SimulatorAgen
     logger.info(f"[build_game_state_hypothesis_llm] LLM response: {response}")
     # Update the GameHypothesis in state
     if state.get("gameDefinition"):
-        state["gameDefinition"].currentState = response
+            state["gameDefinition"].currentState = response  # Update current state
+            state["context"] = state.get("context", []) + [f"GAME_STATE_HYPOTHESIS: Built hypothesis {response}"]
     else:
         state["gameDefinition"] = GameHypothesis(currentState=response, rules=rules)
+            state["context"] = state.get("context", []) + ["GAME_STATE_HYPOTHESIS: No game definition found, hypothesis not built."]
     logger.info(f"[build_game_state_hypothesis_llm] Output state: {state}")
     return state
