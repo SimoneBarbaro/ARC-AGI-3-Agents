@@ -64,7 +64,8 @@ class SimulatorLangGraphAgent(LangGraph):
 
         # Workflow EDGES
         workflow.add_edge(START, "analysis")
-        workflow.add_edge("analysis", "controller")
+        workflow.add_edge("analysis", "hypothesis")
+        workflow.add_edge("hypothesis", "controller")
 
         # Controller decides next node
         workflow.add_conditional_edges("controller", agent_controller, {
@@ -154,7 +155,7 @@ class SimulatorLangGraphAgent(LangGraph):
         )
 
     def _build_workflow(self) -> StateGraph:
-        return self._build_react_workflow()
+        return self._build_static_workflow()
 
     def choose_action(
         self, frames: list[FrameData], latest_frame: FrameData
